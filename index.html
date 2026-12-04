@@ -1186,7 +1186,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- music ---------- */
-const DEFMUS=[{name:'Night Drive',g:'nightDrive'},{name:'Heat Haze',g:'heatHaze'},{name:'Deep Dive',g:'deepDive'}];
+const DEFMUS=[];
 const GENF={nightDrive,heatHaze,deepDive};
 let actx=null,master=null,genStop=null,fileAud=null,advT=null,mIdx=0,mPlaying=true,mVol=.6,tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));
 function ensureCtx(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=mVol;master.connect(actx.destination)}return actx}
@@ -1369,7 +1369,7 @@ async function ghSave(){
   let sha;
   const g=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/config.js?ref='+encodeURIComponent(GH.branch),{headers:ghHeaders()});
   if(g.ok)sha=(await g.json()).sha;else if(g.status!==404){const e=new Error('github '+g.status);e.code='gh'+g.status;throw e}
-  await ghPut('config.js',b64utf8('window.__CFG='+JSON.stringify(cfg)+';\n'),'Update site config',sha);
+  for(let t=0;t<2;t++){try{await ghPut('config.js',b64utf8('window.__CFG='+JSON.stringify(cfg)+';\n'),'Update site config',sha);break}catch(e){if(e.code==='gh409'&&t===0){const g2=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/config.js?ref='+encodeURIComponent(GH.branch),{headers:ghHeaders()});if(g2.ok)sha=(await g2.json()).sha;continue}throw e}}
   dirty=false;renderBar();setMsg(a.ghSaved);
  }catch(e){const c=e&&e.code;setMsg((c==='gh401'?a.ghE401:(c==='gh404'||c==='gh403')?a.ghE404:(c==='gh409'||c==='gh422')?a.ghE409:a.ghEGen)+(c?' ['+c+']':''))}
  busy=false;
